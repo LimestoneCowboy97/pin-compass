@@ -56,8 +56,19 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;text-align:cen
 .big .spin2{transform-origin:160px 160px;animation:rot 40s linear infinite reverse}
 .big.locating .spin{animation-duration:3s}.big.locating .spin2{animation-duration:5s}
 .big.saved{--tone:var(--lock)}.big.approx{--tone:var(--amber)}
-.big:active .core{transform:scale(.97)}
-.core{transform-origin:160px 160px;transition:transform .12s}
+#park{perspective:900px}
+.big{--rx:0deg;--ry:0deg;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .45s cubic-bezier(.2,1.7,.4,1)}
+.big.down{transition:transform .07s ease-out}
+.big>svg.rings{transform:translateZ(0)}
+.disc{position:absolute;inset:0;display:block;transform:translateZ(26px) translateY(-7px);transition:transform .45s cubic-bezier(.2,1.7,.4,1),filter .25s;
+  filter:drop-shadow(0 4px 0 color-mix(in srgb,var(--tone) 55%,#02222c)) drop-shadow(0 9px 0 color-mix(in srgb,var(--tone) 30%,#021218)) drop-shadow(0 0 18px color-mix(in srgb,var(--tone) 45%,transparent)) drop-shadow(0 22px 22px rgba(0,0,0,.65))}
+.disc svg{width:100%;height:100%;display:block}
+.big.down .disc{transform:translateZ(4px) translateY(3px) scale(.965);transition-duration:.07s;
+  filter:drop-shadow(0 1px 0 color-mix(in srgb,var(--tone) 55%,#02222c)) drop-shadow(0 0 30px color-mix(in srgb,var(--tone) 75%,transparent)) drop-shadow(0 4px 6px rgba(0,0,0,.6)) brightness(1.25)}
+.bigtxt{transform:translateZ(36px) translateY(-7px);transition:transform .45s cubic-bezier(.2,1.7,.4,1)}
+.big.down .bigtxt{transform:translateZ(8px) translateY(3px) scale(.965);transition-duration:.07s}
+.btn{transition:transform .1s,box-shadow .1s,filter .1s}
+.btn:active{transform:translateY(2px) scale(.98);filter:brightness(1.2)}
 .bigtxt{position:relative;display:grid;gap:4px;text-shadow:0 0 14px currentColor}
 .bigtxt .t{font-size:clamp(28px,8.5vw,38px);font-weight:700;letter-spacing:.1em;line-height:1;color:var(--ink)}
 .bigtxt .s{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--tone)}
@@ -122,7 +133,7 @@ body.needperm .start{display:grid}
 .toast[hidden]{display:none}
 .toast button{min-height:40px;padding:0 14px;background:var(--c);color:#02131a;font-weight:700;letter-spacing:.12em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.big svg.check{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.big{transform:none}.big svg.check{stroke-dashoffset:0}}
 @media (max-height:700px){.dialwrap{width:min(78vw,34dvh)}.dist{font-size:48px}.readouts .ro{padding:4px 6px}.ro .v{font-size:16px}}
 </style>
 </head>
@@ -142,11 +153,11 @@ body.needperm .start{display:grid}
     <section class="view" id="park" hidden>
       <div class="status" id="gps">Ready to mark your position</div>
       <button class="big" id="parkBtn" aria-describedby="gps" aria-label="Park here">
-        <svg viewBox="0 0 320 320" aria-hidden="true">
+        <svg class="rings" viewBox="0 0 320 320" aria-hidden="true">
           <g class="spin" fill="none" stroke="currentColor"><circle cx="160" cy="160" r="156" stroke-width="2" stroke-dasharray="2 10" opacity=".7"/><path d="M160 4 A156 156 0 0 1 270 50" stroke-width="3" opacity=".9"/><path d="M160 316 A156 156 0 0 1 50 270" stroke-width="3" opacity=".9"/></g>
           <g class="spin2" fill="none" stroke="currentColor" opacity=".55"><circle cx="160" cy="160" r="140" stroke-width="1"/><path d="M20 160 A140 140 0 0 1 60 62" stroke-width="5"/><path d="M300 160 A140 140 0 0 1 260 258" stroke-width="5"/></g>
-          <g class="core"><circle cx="160" cy="160" r="122" fill="url(#coreg)" stroke="currentColor" stroke-width="2" filter="url(#glow)"/><circle cx="160" cy="160" r="104" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/></g>
         </svg>
+        <span class="disc" aria-hidden="true"><svg viewBox="0 0 320 320"><circle cx="160" cy="160" r="122" fill="#04141b"/><circle cx="160" cy="160" r="122" fill="url(#coreg)" stroke="currentColor" stroke-width="2.5"/><circle cx="160" cy="160" r="104" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/><path d="M70 120 A100 100 0 0 1 160 58" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/></svg></span>
         <span class="bigtxt" id="parkInner"><span class="t">PARK HERE</span><span class="s">Tap to mark position</span></span>
       </button>
       <button class="pinline cut" id="carBtn"><svg class="caricon" viewBox="0 0 24 24" aria-hidden="true"><path class="cf" d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11h.5A1.5 1.5 0 0 1 21 12.5V16a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-3.5A1.5 1.5 0 0 1 4.5 11z"/></svg><span class="nm" id="carBtnText">Add make, model &amp; color</span></button>
@@ -523,6 +534,23 @@ function releaseWake(){ try { wake && wake.release(); } catch(e){} wake = null; 
 
 /* ---------- events ---------- */
 $('#parkBtn').addEventListener('click', park);
+{
+  const pb = $('#parkBtn');
+  const down = e => {
+    const r = pb.getBoundingClientRect();
+    const dx = e && e.clientX !== undefined ? Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2))) : 0;
+    const dy = e && e.clientY !== undefined ? Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / (r.height / 2))) : 0;
+    pb.style.setProperty('--rx', (-dy * 14).toFixed(1) + 'deg');
+    pb.style.setProperty('--ry', (dx * 14).toFixed(1) + 'deg');
+    pb.classList.add('down'); buzz(12);
+  };
+  const up = () => { pb.classList.remove('down'); pb.style.setProperty('--rx', '0deg'); pb.style.setProperty('--ry', '0deg'); };
+  pb.addEventListener('pointerdown', down);
+  ['pointerup','pointercancel','pointerleave'].forEach(t => pb.addEventListener(t, up));
+  pb.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) down(); });
+  pb.addEventListener('keyup', up);
+  pb.addEventListener('blur', up);
+}
 $('#againBtn').addEventListener('click', park);
 $('#carBtn').addEventListener('click', openCar);
 $('#pinLine').addEventListener('click', openCar);
