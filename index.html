@@ -101,6 +101,8 @@ button.pinline span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);min-height:40px;position:relative}
 .sw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
 .sw.none{background:linear-gradient(135deg,transparent 46%,var(--mute) 46%,var(--mute) 54%,transparent 54%)}
+.addcar{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--acc);border-radius:12px;padding:4px 10px}
+.addcar[hidden]{display:none}
 .link{min-height:44px;color:var(--mute);font-size:15px;text-decoration:underline}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.big svg.check{stroke-dashoffset:0}}
@@ -125,7 +127,7 @@ button.pinline span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     </section>
 
     <section class="view" id="compass" hidden>
-      <button class="pinline" id="pinLine" aria-label="Edit car details"><svg class="caricon" viewBox="0 0 24 24" aria-hidden="true"><path class="cf" d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11h.5A1.5 1.5 0 0 1 21 12.5V16a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-3.5A1.5 1.5 0 0 1 4.5 11z"/></svg><span><b id="carName">Car</b> · <span id="age">saved just now</span></span></button>
+      <button class="pinline" id="pinLine" aria-label="Edit car details"><svg class="caricon" viewBox="0 0 24 24" aria-hidden="true"><path class="cf" d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11h.5A1.5 1.5 0 0 1 21 12.5V16a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-3.5A1.5 1.5 0 0 1 4.5 11z"/></svg><span><b id="carName">Car</b> · <span id="age">saved just now</span></span><span class="addcar" id="addCar">Add make &amp; color</span></button>
       <div class="dialwrap">
         <svg viewBox="0 0 300 300" aria-hidden="true">
           <g id="dial"></g>
@@ -246,6 +248,7 @@ function drawCar(){
   $('#carName').textContent = label();
   const n = carName(car);
   $('#carBtnText').textContent = n ? n + ' · Edit' : "Add your car's make, model and color";
+  $('#addCar').hidden = !!carName(c);
 }
 function renderSwatches(){
   const opts = [['None', null]].concat(COLORS);

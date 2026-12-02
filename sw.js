@@ -1,5 +1,5 @@
 // Caches the app on first visit so it opens and works with no signal.
-const CACHE = 'pin-compass-v3';
+const CACHE = 'pin-compass-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
