@@ -1,5 +1,5 @@
 // Caches the app so it opens and works with no signal.
-const CACHE = 'pin-compass-v5';
+const CACHE = 'pin-compass-v6';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => {
@@ -25,6 +25,7 @@ self.addEventListener('fetch', e => {
   // Pages: network first so updates show up, cache when offline.
   if (req.mode === 'navigate'){
     e.respondWith(fetch(req).then(res => {
+      if (!res.ok) return caches.match('./index.html').then(hit => hit || res);
       const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res;
     }).catch(() => caches.match('./index.html')));
     return;
