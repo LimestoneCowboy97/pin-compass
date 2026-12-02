@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f1012">
+<meta name="theme-color" content="#03070b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -11,148 +11,188 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <title>Pin & Compass</title>
 <style>
-/* VOICE: a field instrument, calm and exact.
-   IDEA: a hiking compass with one pointer.
-   PICTURE: the dial itself, filling the screen.
-   COLOUR and TYPE: aluminium or night black, orange pointer, green on arrival; system fonts (offline).
-   LAYOUT: status at top, instrument in the middle, all buttons in the thumb zone. */
-:root{color-scheme:light dark;--bg:#0f1012;--panel:#1a1b1e;--ink:#f3f3f0;--mute:#9b9ea4;--line:#2d2f34;--acc:#ff4f00;--tone:var(--acc);--good:#2fd27a;--warn:#ffb000;--glow:transparent}
-@media (prefers-color-scheme:light){:root{--bg:#e9eaec;--panel:#fff;--ink:#141517;--mute:#5b5e64;--line:#c9cbd0;--good:#0f9d52;--warn:#c77800}}
+/* VOICE: a calm onboard navigation HUD, exact and confident.
+   IDEA: a holographic targeting instrument projected over a dark visor.
+   PICTURE: glowing instrument rings with a live pointer and readouts.
+   COLOUR and TYPE: visor black, cyan light, amber when close, lock-green on arrival; Rajdhani, system fallback.
+   LAYOUT: readouts on top, instrument in the middle, all controls in the thumb zone. */
+:root{color-scheme:dark;--bg:#03070b;--ink:#dff7ff;--mute:#76a3b3;--c:#3fe0ff;--line:rgba(63,224,255,.32);--fill:rgba(63,224,255,.07);--amber:#ffb347;--lock:#6dffb0;--tone:var(--c);--glow:rgba(63,224,255,.10)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 70% at 50% 45%,var(--glow),transparent 70%),var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;transition:background-color .4s}
-body[data-state=near]{--tone:var(--warn);--glow:color-mix(in srgb,var(--warn) 16%,transparent)}
-body[data-state=arrived]{--tone:var(--good);--glow:color-mix(in srgb,var(--good) 22%,transparent)}
-.app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 16px)}
+body{margin:0;color:var(--ink);font:500 17px/1.4 Rajdhani,"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden;
+  background:radial-gradient(90% 60% at 50% 42%,var(--glow),transparent 72%),
+  repeating-linear-gradient(0deg,rgba(63,224,255,.035) 0 1px,transparent 1px 34px),
+  repeating-linear-gradient(90deg,rgba(63,224,255,.035) 0 1px,transparent 1px 34px),var(--bg);transition:background-color .4s}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);z-index:20}
+body[data-state=near]{--tone:var(--amber);--glow:rgba(255,179,71,.14)}
+body[data-state=arrived]{--tone:var(--lock);--glow:rgba(109,255,176,.16)}
+.app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 14px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
-.brand{font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.16em;font-size:15px;color:var(--c);text-shadow:0 0 10px rgba(63,224,255,.5)}
 .brand svg{width:22px;height:22px}
+.sys{font-size:12px;letter-spacing:.14em;color:var(--mute);display:flex;align-items:center;gap:6px}
+.sys i{width:7px;height:7px;border-radius:50%;background:var(--lock);box-shadow:0 0 8px var(--lock)}
+.sys.on i{background:var(--c);box-shadow:0 0 8px var(--c)}
+.hright{display:flex;align-items:center;gap:12px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-.chip{min-height:44px;min-width:56px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:600}
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+button:focus-visible,a:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.cut{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.chip{min-height:44px;min-width:56px;padding:0 14px;border:1px solid var(--line);background:var(--fill);font-weight:700;letter-spacing:.1em;color:var(--c)}
+main{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:0}
 .view[hidden]{display:none!important}
-.status{color:var(--mute);font-size:15px;min-height:22px}
-.status b{color:var(--ink);font-weight:600}
-/* Park */
-#park{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;flex:1;width:100%;padding-top:6vh}
-.big{position:relative;width:min(76vw,300px);aspect-ratio:1;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 18px 40px -12px color-mix(in srgb,var(--acc) 70%,transparent),inset 0 -8px 0 rgba(0,0,0,.14);transition:transform .12s,background-color .3s}
-.big:active{transform:scale(.97)}
-.big .lbl{font-size:clamp(28px,8vw,38px);font-weight:750;letter-spacing:-.02em;line-height:1.05}
-.big .sub{font-size:15px;opacity:.9;margin-top:6px;font-weight:500}
-.big .ring{position:absolute;inset:-10px;border-radius:50%;border:3px solid var(--acc);opacity:0}
-.big.locating .ring{animation:pulse 1.4s ease-out infinite}
-.big.saved{background:var(--good);box-shadow:0 18px 40px -12px color-mix(in srgb,var(--good) 60%,transparent),inset 0 -8px 0 rgba(0,0,0,.14)}
-.big.approx{background:var(--warn);box-shadow:0 18px 40px -12px color-mix(in srgb,var(--warn) 60%,transparent),inset 0 -8px 0 rgba(0,0,0,.14)}
-.big svg.check{width:42%;height:42%;stroke:#fff;stroke-width:9;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:120;stroke-dashoffset:120;animation:draw .45s .05s ease-out forwards}
+.lbl{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.status{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);min-height:20px}
+.status b{color:var(--c);font-weight:700}
+/* ---------- Park ---------- */
+#park{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;flex:1;width:100%;padding-top:4vh}
+.big{position:relative;width:min(80vw,46dvh,320px);aspect-ratio:1;border-radius:50%;color:var(--tone);display:grid;place-items:center}
+.big>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.big .spin{transform-origin:160px 160px;animation:rot 24s linear infinite}
+.big .spin2{transform-origin:160px 160px;animation:rot 40s linear infinite reverse}
+.big.locating .spin{animation-duration:3s}.big.locating .spin2{animation-duration:5s}
+.big.saved{--tone:var(--lock)}.big.approx{--tone:var(--amber)}
+.big:active .core{transform:scale(.97)}
+.core{transform-origin:160px 160px;transition:transform .12s}
+.bigtxt{position:relative;display:grid;gap:4px;text-shadow:0 0 14px currentColor}
+.bigtxt .t{font-size:clamp(28px,8.5vw,38px);font-weight:700;letter-spacing:.1em;line-height:1;color:var(--ink)}
+.bigtxt .s{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--tone)}
+.big svg.check{position:relative;width:96px;height:96px;margin:0 auto;stroke:var(--tone);stroke-width:8;fill:none;stroke-linecap:square;stroke-dasharray:120;stroke-dashoffset:120;animation:draw .45s .05s ease-out forwards;filter:drop-shadow(0 0 8px currentColor)}
 @keyframes draw{to{stroke-dashoffset:0}}
-@keyframes pulse{0%{opacity:.8;transform:scale(.94)}100%{opacity:0;transform:scale(1.18)}}
-.hint{color:var(--mute);font-size:14px;max-width:30ch}
-/* Compass */
-#compass{display:flex;flex-direction:column;align-items:center;gap:12px;flex:1;width:100%}
-.pinline{font-size:15px;color:var(--mute)}
-.pinline b{color:var(--ink);font-size:17px}
-.dialwrap{position:relative;width:min(84vw,46dvh,360px);aspect-ratio:1;margin-top:4px}
-.dialwrap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@keyframes rot{to{transform:rotate(360deg)}}
+.hint{color:var(--mute);font-size:15px;max-width:32ch}
+/* ---------- Compass ---------- */
+#compass{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;width:100%;min-height:0}
+button.pinline{min-height:44px;display:inline-flex;align-items:center;gap:10px;padding:0 12px;max-width:100%;border:1px solid var(--line);background:var(--fill)}
+button.pinline .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;letter-spacing:.04em}
+button.pinline .age{color:var(--mute);font-size:14px;white-space:nowrap}
+.addcar{flex:none;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#02131a;background:var(--c);padding:4px 10px}
+.addcar[hidden]{display:none}
+.caricon{width:24px;height:24px;flex:none}
+.caricon path{stroke:var(--c);stroke-width:.8;stroke-linejoin:round}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.ro{border:1px solid var(--line);background:var(--fill);padding:6px 8px;text-align:left}
+.ro .v{font-size:19px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dialwrap{position:relative;width:min(84vw,40dvh,360px);aspect-ratio:1;margin:4px 0;color:var(--tone)}
+.dialwrap>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.spinr{transform-origin:150px 150px;animation:rot 30s linear infinite}
 #arrow path{fill:var(--tone);transition:fill .4s}
 #target,#weak{opacity:0;transition:opacity .3s}
 body[data-state=arrived] #arrow,body.weak #arrow{opacity:0}
 body[data-state=arrived] #target{opacity:1}
 body.weak:not([data-state=arrived]) #weak{opacity:1}
-#target circle.p{animation:tp 1.2s ease-out infinite;transform-origin:150px 150px}
-@keyframes tp{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.6);opacity:0}}
-.dist{font-size:clamp(52px,16vw,76px);font-weight:750;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.msg{font-size:17px;font-weight:600;min-height:24px}
-.small{font-size:13px;color:var(--mute);min-height:18px}
-.cal{display:none;font-size:14px;color:var(--warn)}
+#target .p{animation:tp 1.3s ease-out infinite;transform-origin:150px 150px}
+#target .rb{transform-origin:150px 150px;animation:rot 6s linear infinite}
+@keyframes tp{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.dist{font-size:clamp(54px,17vw,82px);font-weight:700;letter-spacing:.02em;line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink);text-shadow:0 0 18px var(--tone)}
+.dist small{font-size:.42em;color:var(--tone);margin-left:6px;letter-spacing:.08em}
+.msg{font-size:19px;font-weight:700;min-height:26px;color:var(--tone);letter-spacing:.03em}
+.small{font-size:14px;color:var(--mute);min-height:18px}
+.cal{display:none;font-size:14px;color:var(--amber);letter-spacing:.06em}
 body.calib .cal{display:block}
-.start{position:absolute;inset:18%;border-radius:50%;background:var(--panel);border:1px solid var(--line);font-weight:650;font-size:17px;display:none;place-items:center;padding:12px}
+.start{position:absolute;inset:22%;border-radius:50%;background:rgba(3,7,11,.85);border:1px solid var(--c);color:var(--c);font-weight:700;letter-spacing:.14em;font-size:15px;display:none;place-items:center;padding:12px;text-transform:uppercase;box-shadow:0 0 24px rgba(63,224,255,.3)}
 body.needperm .start{display:grid}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:auto}
-.btn{min-height:56px;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-weight:650;font-size:16px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);padding:0 12px}
-.btn.wide{grid-column:1/-1;background:var(--acc);border-color:var(--acc);color:#fff}
-/* Denied */
-#denied{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:34ch}
-#denied h2{margin:0;font-size:26px;letter-spacing:-.02em}
-/* sheet + toast */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.btn{min-height:56px;border:1px solid var(--line);background:var(--fill);font-weight:700;font-size:15px;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--c);padding:0 12px}
+.btn.wide{grid-column:1/-1;background:var(--c);border-color:var(--c);color:#02131a;box-shadow:0 0 22px rgba(63,224,255,.35)}
+/* ---------- Denied ---------- */
+#denied{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;max-width:34ch;flex:1}
+#denied h2{margin:0;font-size:26px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+/* ---------- sheets + toast ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,6,10,.7);display:flex;align-items:flex-end;justify-content:center;z-index:9;backdrop-filter:blur(3px)}
 .scrim[hidden]{display:none}
-.sheet{background:var(--panel);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 18px);display:grid;gap:12px}
-.sheet h3{margin:0;font-size:20px}
+.sheet{background:linear-gradient(180deg,rgba(10,30,40,.97),rgba(3,10,15,.98));border-top:1px solid var(--c);box-shadow:0 -10px 40px rgba(63,224,255,.15);width:100%;max-width:560px;padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);display:grid;gap:12px;max-height:92dvh;overflow:auto}
+.sheet h3{margin:0;font-size:20px;letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
 .sheet p{margin:0;color:var(--mute)}
 .sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 160px);transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;font-size:15px;z-index:8;max-width:92vw}
-.toast[hidden]{display:none}
-.toast button{min-height:40px;padding:0 14px;border-radius:10px;background:var(--acc);color:#fff;font-weight:700}
-.carbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:600;max-width:100%}
-.carbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.caricon{width:24px;height:24px;flex:none}
-.caricon path{stroke:var(--ink);stroke-width:.7;stroke-linejoin:round}
-button.pinline{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 10px;border-radius:22px;max-width:100%}
-button.pinline span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sheet{max-height:92dvh;overflow:auto}
-.sheet .lab{font-size:14px;color:var(--mute);font-weight:600}
-.sheet label{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:600}
-.sheet input{font:inherit;font-size:16px;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.sheet input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.sheet .lab{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.sheet label{display:grid;gap:6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.sheet input{font:600 17px Rajdhani,system-ui,sans-serif;letter-spacing:.04em;text-transform:none;min-height:50px;padding:0 14px;border:1px solid var(--line);background:rgba(63,224,255,.05);color:var(--ink);width:100%;border-radius:0}
+.sheet input:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 16px rgba(63,224,255,.25)}
 .swatches{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
-.sw{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);min-height:40px;position:relative}
-.sw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+.sw{aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.25);min-height:40px}
+.sw[aria-pressed=true]{outline:2px solid var(--c);outline-offset:3px;box-shadow:0 0 14px var(--c)}
 .sw.none{background:linear-gradient(135deg,transparent 46%,var(--mute) 46%,var(--mute) 54%,transparent 54%)}
-.addcar{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--acc);border-radius:12px;padding:4px 10px}
-.addcar[hidden]{display:none}
-.link{min-height:44px;color:var(--mute);font-size:15px;text-decoration:underline}
+.link{min-height:44px;color:var(--mute);font-size:15px;text-decoration:underline;letter-spacing:.04em}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 160px);transform:translateX(-50%);background:rgba(3,14,20,.95);border:1px solid var(--c);color:var(--ink);padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;font-size:15px;letter-spacing:.06em;z-index:8;max-width:92vw;box-shadow:0 0 20px rgba(63,224,255,.25)}
+.toast[hidden]{display:none}
+.toast button{min-height:40px;padding:0 14px;background:var(--c);color:#02131a;font-weight:700;letter-spacing:.12em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.big svg.check{stroke-dashoffset:0}}
-@media (max-height:640px){.dialwrap{width:min(80vw,40dvh)}.dist{font-size:48px}}
+@media (max-height:700px){.dialwrap{width:min(78vw,34dvh)}.dist{font-size:48px}.readouts .ro{padding:4px 6px}.ro .v{font-size:16px}}
 </style>
 </head>
 <body data-state="far">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="coreg" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:var(--c)" stop-opacity=".28"/><stop offset=".75" style="stop-color:var(--c)" stop-opacity=".08"/><stop offset="1" style="stop-color:var(--c)" stop-opacity=".02"/></radialGradient>
+  </defs>
+</svg>
 <div class="app">
   <header>
-    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4.5l3.6 11-3.6-2.2-3.6 2.2z" fill="#ff4f00"/></svg>Pin &amp; Compass</div>
-    <button class="chip" id="units" aria-label="Switch units">m</button>
+    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>PIN &amp; COMPASS</div>
+    <div class="hright"><div class="sys" id="sys"><i></i><span id="sysText">LOCAL</span></div><button class="chip cut" id="units" aria-label="Switch units">M</button></div>
   </header>
   <main>
     <section class="view" id="park" hidden>
-      <div class="status" id="gps">Saves your parking spot on this phone</div>
-      <button class="big" id="parkBtn" aria-describedby="gps">
-        <span class="ring"></span>
-        <span id="parkInner"><div class="lbl">Park here</div><div class="sub">Tap to save this spot</div></span>
+      <div class="status" id="gps">Ready to mark your position</div>
+      <button class="big" id="parkBtn" aria-describedby="gps" aria-label="Park here">
+        <svg viewBox="0 0 320 320" aria-hidden="true">
+          <g class="spin" fill="none" stroke="currentColor"><circle cx="160" cy="160" r="156" stroke-width="2" stroke-dasharray="2 10" opacity=".7"/><path d="M160 4 A156 156 0 0 1 270 50" stroke-width="3" opacity=".9"/><path d="M160 316 A156 156 0 0 1 50 270" stroke-width="3" opacity=".9"/></g>
+          <g class="spin2" fill="none" stroke="currentColor" opacity=".55"><circle cx="160" cy="160" r="140" stroke-width="1"/><path d="M20 160 A140 140 0 0 1 60 62" stroke-width="5"/><path d="M300 160 A140 140 0 0 1 260 258" stroke-width="5"/></g>
+          <g class="core"><circle cx="160" cy="160" r="122" fill="url(#coreg)" stroke="currentColor" stroke-width="2" filter="url(#glow)"/><circle cx="160" cy="160" r="104" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/></g>
+        </svg>
+        <span class="bigtxt" id="parkInner"><span class="t">PARK HERE</span><span class="s">Tap to mark position</span></span>
       </button>
-      <button class="carbtn" id="carBtn"><svg class="caricon" viewBox="0 0 24 24" aria-hidden="true"><path class="cf" d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11h.5A1.5 1.5 0 0 1 21 12.5V16a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-3.5A1.5 1.5 0 0 1 4.5 11z"/></svg><span id="carBtnText">Add your car's make, model and color</span></button>
-      <div class="hint">No account, no map, no signal needed to find your way back.</div>
+      <button class="pinline cut" id="carBtn"><svg class="caricon" viewBox="0 0 24 24" aria-hidden="true"><path class="cf" d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11h.5A1.5 1.5 0 0 1 21 12.5V16a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-3.5A1.5 1.5 0 0 1 4.5 11z"/></svg><span class="nm" id="carBtnText">Add make, model &amp; color</span></button>
+      <div class="hint">No account. No map. No signal needed to find your way back.</div>
     </section>
 
     <section class="view" id="compass" hidden>
-      <button class="pinline" id="pinLine" aria-label="Edit car details"><svg class="caricon" viewBox="0 0 24 24" aria-hidden="true"><path class="cf" d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11h.5A1.5 1.5 0 0 1 21 12.5V16a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-3.5A1.5 1.5 0 0 1 4.5 11z"/></svg><span><b id="carName">Car</b> · <span id="age">saved just now</span></span><span class="addcar" id="addCar">Add make &amp; color</span></button>
+      <button class="pinline cut" id="pinLine" aria-label="Edit car details"><svg class="caricon" viewBox="0 0 24 24" aria-hidden="true"><path class="cf" d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11h.5A1.5 1.5 0 0 1 21 12.5V16a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-3.5A1.5 1.5 0 0 1 4.5 11z"/></svg><span class="nm" id="carName">Car</span><span class="age" id="age">saved just now</span><span class="addcar" id="addCar">Add make &amp; color</span></button>
+      <div class="readouts">
+        <div class="ro cut"><div class="lbl">Bearing</div><div class="v" id="roB">—</div></div>
+        <div class="ro cut"><div class="lbl">Heading</div><div class="v" id="roH">—</div></div>
+        <div class="ro cut"><div class="lbl">GPS</div><div class="v" id="roA">—</div></div>
+      </div>
       <div class="dialwrap">
         <svg viewBox="0 0 300 300" aria-hidden="true">
+          <circle cx="150" cy="150" r="146" fill="none" stroke="currentColor" stroke-width="1" opacity=".35"/>
           <g id="dial"></g>
-          <g id="arrow"><path d="M150 46 L186 168 L150 147 L114 168 Z"/></g>
-          <g id="target"><circle class="p" cx="150" cy="150" r="40" fill="none" stroke="var(--good)" stroke-width="4"/><circle cx="150" cy="150" r="22" fill="var(--good)"/></g>
-          <g id="weak"><circle cx="150" cy="150" r="70" fill="none" stroke="var(--tone)" stroke-width="4" stroke-dasharray="10 10"/></g>
+          <g class="spinr" fill="none" stroke="currentColor" opacity=".5"><circle cx="150" cy="150" r="86" stroke-width="1" stroke-dasharray="3 7"/><path d="M150 64 A86 86 0 0 1 224 107" stroke-width="3"/><path d="M150 236 A86 86 0 0 1 76 193" stroke-width="3"/></g>
+          <g stroke="currentColor" opacity=".25"><line x1="150" y1="70" x2="150" y2="230"/><line x1="70" y1="150" x2="230" y2="150"/></g>
+          <path d="M150 0 L158 12 L142 12 Z" fill="var(--ink)"/>
+          <g id="arrow" filter="url(#glow)"><path d="M150 52 L182 160 L150 140 L118 160 Z"/></g>
+          <g id="target" fill="none" stroke="var(--lock)" filter="url(#glow)">
+            <circle class="p" cx="150" cy="150" r="40" stroke-width="2"/>
+            <g class="rb" stroke-width="3"><path d="M112 128 V112 H128"/><path d="M172 112 H188 V128"/><path d="M188 172 V188 H172"/><path d="M128 188 H112 V172"/></g>
+            <circle cx="150" cy="150" r="10" fill="var(--lock)" stroke="none"/>
+          </g>
+          <g id="weak"><circle cx="150" cy="150" r="64" fill="none" stroke="var(--amber)" stroke-width="3" stroke-dasharray="8 8"/></g>
         </svg>
         <button class="start" id="startBtn">Tap to start compass</button>
       </div>
       <div class="dist" id="dist" aria-hidden="true">—</div>
-      <div class="msg" id="msg">Finding your location…</div>
+      <div class="msg" id="msg">Acquiring position…</div>
       <div class="small" id="small"></div>
-      <div class="cal">Compass needs calibrating: move the phone in a figure 8</div>
+      <div class="cal">Compass interference: move the phone in a figure 8</div>
       <div class="actions">
-        <a class="btn" id="maps" href="#" target="_blank" rel="noopener">Open in Maps</a>
-        <button class="btn" id="clearBtn">Clear pin</button>
-        <button class="btn wide" id="againBtn">Park here again</button>
+        <a class="btn cut" id="maps" href="#" target="_blank" rel="noopener">Maps</a>
+        <button class="btn cut" id="clearBtn">Clear pin</button>
+        <button class="btn wide cut" id="againBtn">Park here again</button>
       </div>
     </section>
 
     <section class="view" id="denied" hidden>
-      <h2>Location is off</h2>
-      <p class="hint">Pin &amp; Compass needs your location to save where you parked. It never leaves this phone.</p>
+      <h2>Location offline</h2>
+      <p class="hint">Pin &amp; Compass needs your location to mark where you parked. It never leaves this phone.</p>
       <p class="hint">Turn on location for this site in your browser settings, then try again.</p>
-      <button class="btn wide" id="retryBtn" style="width:100%">Try again</button>
+      <button class="btn wide cut" id="retryBtn" style="width:100%">Try again</button>
     </section>
   </main>
 </div>
@@ -160,18 +200,18 @@ button.pinline span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 <div class="scrim" id="scrim" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
     <h3 id="sTitle"></h3><p id="sText"></p>
-    <div class="row"><button class="btn" id="sNo">Cancel</button><button class="btn wide" id="sYes" style="grid-column:auto"></button></div>
+    <div class="row"><button class="btn cut" id="sNo">Cancel</button><button class="btn wide cut" id="sYes" style="grid-column:auto"></button></div>
   </div>
 </div>
 <div class="scrim" id="carScrim" hidden>
   <form class="sheet" id="carForm" role="dialog" aria-modal="true" aria-labelledby="cTitle" novalidate>
-    <h3 id="cTitle">Your car</h3>
+    <h3 id="cTitle">Vehicle profile</h3>
     <p>Shown on your pin so you know exactly what to look for. Stays on this phone.</p>
     <label>Make<input id="cMake" list="makes" autocomplete="off" autocapitalize="words" placeholder="Toyota" maxlength="30"></label>
     <label>Model<input id="cModel" autocomplete="off" autocapitalize="words" placeholder="RAV4" maxlength="30"></label>
     <div class="lab">Color · <span id="cColorName" style="color:var(--ink)">None</span></div>
     <div class="swatches" id="swatches" role="group" aria-label="Car color"></div>
-    <div class="row"><button type="button" class="btn" id="cCancel">Cancel</button><button type="submit" class="btn wide" style="grid-column:auto">Save</button></div>
+    <div class="row"><button type="button" class="btn cut" id="cCancel">Cancel</button><button type="submit" class="btn wide cut" style="grid-column:auto">Save</button></div>
     <button type="button" class="link" id="cClear">Remove car details</button>
   </form>
 </div>
@@ -198,7 +238,7 @@ let pickColor = null;
 let units = store.get(UKEY) || (/^en-(US|LR|MM)\b/.test(navigator.language || '') ? 'imperial' : 'metric');
 let fix = null, watchId = null, saving = null, busy = false;
 let heading = null, headingAcc = null, sx = 0, sy = 0, hasHeading = false, oriOn = false, gotOri = false;
-let shown = 0, state = 'far', view = '', lastLive = 0, wake = null, toastTimer = null;
+let shown = 0, state = 'far', view = '', lastLive = 0, wake = null, toastTimer = null, lastRo = 0;
 
 /* ---------- math ---------- */
 const R = 6371000, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
@@ -213,15 +253,18 @@ function bearing(a, b){
   return (deg(Math.atan2(y, x)) + 360) % 360;
 }
 const norm = a => ((a % 360) + 540) % 360 - 180;
-function fmt(m){
+function parts(m){
   if (units === 'imperial'){
     const ft = m * 3.28084;
-    return ft < 1000 ? Math.round(ft) + ' ft' : (m / 1609.344).toFixed(ft < 52800 ? 2 : 1) + ' mi';
+    return ft < 1000 ? [String(Math.round(ft)), 'FT'] : [(m / 1609.344).toFixed(ft < 52800 ? 2 : 1), 'MI'];
   }
-  return m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(m < 10000 ? 2 : 1) + ' km';
+  return m < 1000 ? [String(Math.round(m)), 'M'] : [(m / 1000).toFixed(m < 10000 ? 2 : 1), 'KM'];
 }
+const fmt = m => parts(m).join(' ').toLowerCase().replace(/ (m|km|ft|mi)$/, ' $1');
 const acc = m => '±' + (units === 'imperial' ? Math.round(m * 3.28084) + ' ft' : Math.round(m) + ' m');
-const cardinal = b => ['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(b / 45) % 8];
+const CARD = ['N','NE','E','SE','S','SW','W','NW'];
+const cardinalWord = b => ['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(b / 45) % 8];
+const d3 = a => String(Math.round(a) % 360).padStart(3, '0') + '°';
 function relWords(r){
   const a = Math.abs(r), side = r < 0 ? 'left' : 'right';
   if (a < 15) return 'straight ahead';
@@ -231,11 +274,11 @@ function relWords(r){
 }
 function ago(t){
   const m = Math.round((Date.now() - t) / 60000);
-  if (m < 1) return 'saved just now';
-  if (m < 60) return 'saved ' + m + ' min ago';
+  if (m < 1) return 'just now';
+  if (m < 60) return m + ' min ago';
   const h = Math.round(m / 60);
-  if (h < 48) return 'saved ' + h + ' h ago';
-  return 'saved ' + Math.round(h / 24) + ' days ago';
+  if (h < 48) return h + ' h ago';
+  return Math.round(h / 24) + ' days ago';
 }
 
 /* ---------- car ---------- */
@@ -247,7 +290,7 @@ function drawCar(){
   document.querySelectorAll('.cf').forEach(p => p.setAttribute('fill', hex));
   $('#carName').textContent = label();
   const n = carName(car);
-  $('#carBtnText').textContent = n ? n + ' · Edit' : "Add your car's make, model and color";
+  $('#carBtnText').textContent = n ? n + ' · Edit' : 'Add make, model & color';
   $('#addCar').hidden = !!carName(c);
 }
 function renderSwatches(){
@@ -280,53 +323,59 @@ function show(v){
 function drawPin(){
   drawCar();
   if (!pin) return;
-  $('#age').textContent = ago(pin.t) + ' · ' + acc(pin.acc);
+  $('#age').textContent = ago(pin.t);
   $('#maps').href = isIOS
     ? `https://maps.apple.com/?daddr=${pin.lat},${pin.lon}&dirflg=w`
     : `https://www.google.com/maps/dir/?api=1&destination=${pin.lat},${pin.lon}&travelmode=walking`;
 }
-function setUnits(){ $('#units').textContent = units === 'imperial' ? 'ft' : 'm'; }
+function setUnits(){ $('#units').textContent = units === 'imperial' ? 'FT' : 'M'; }
+function setSys(){
+  const off = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  $('#sysText').textContent = off ? 'OFFLINE READY' : 'LOCAL';
+}
 
 /* ---------- dial ---------- */
 (function buildDial(){
-  let s = '<circle cx="150" cy="150" r="138" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>';
+  let s = '';
   for (let i = 0; i < 72; i++){
-    const a = i * 5, major = a % 45 === 0, r1 = major ? 116 : 124;
+    const a = i * 5, major = a % 30 === 0, r1 = major ? 118 : 126;
     const x1 = 150 + r1 * Math.sin(rad(a)), y1 = 150 - r1 * Math.cos(rad(a));
-    const x2 = 150 + 132 * Math.sin(rad(a)), y2 = 150 - 132 * Math.cos(rad(a));
-    s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${a === 0 ? 'var(--acc)' : 'var(--mute)'}" stroke-width="${major ? 2.4 : 1.2}" stroke-linecap="round"/>`;
+    const x2 = 150 + 134 * Math.sin(rad(a)), y2 = 150 - 134 * Math.cos(rad(a));
+    s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${a === 0 ? 'var(--amber)' : 'currentColor'}" stroke-width="${major ? 2.2 : 1}" opacity="${major ? 1 : .6}"/>`;
   }
-  [['N',0],['E',90],['S',180],['W',270]].forEach(([t, a]) => {
-    const x = 150 + 100 * Math.sin(rad(a)), y = 150 - 100 * Math.cos(rad(a)) + 6;
-    s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="17" font-weight="700" fill="${t === 'N' ? 'var(--acc)' : 'var(--mute)'}">${t}</text>`;
-  });
+  for (let a = 0; a < 360; a += 30){
+    const lab = {0:'N',90:'E',180:'S',270:'W'}[a] || String(a);
+    const big = a % 90 === 0;
+    const x = 150 + 104 * Math.sin(rad(a)), y = 150 - 104 * Math.cos(rad(a)) + (big ? 6 : 4);
+    s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-family="Rajdhani,system-ui,sans-serif" font-size="${big ? 18 : 11}" font-weight="700" fill="${a === 0 ? 'var(--amber)' : big ? 'var(--ink)' : 'var(--mute)'}" transform="rotate(${a} ${x.toFixed(1)} ${(y - (big ? 6 : 4)).toFixed(1)})">${lab}</text>`;
+  }
   $('#dial').innerHTML = s;
 })();
 
 /* ---------- GPS ---------- */
 function startGPS(){
-  if (!('geolocation' in navigator)){ $('#gps').textContent = 'This browser has no location access'; return; }
+  if (!('geolocation' in navigator)){ $('#gps').textContent = 'No location access in this browser'; return; }
   if (watchId !== null) return;
   watchId = navigator.geolocation.watchPosition(p => {
     const c = p.coords;
     fix = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, alt: c.altitude, spd: c.speed, crs: c.heading, t: Date.now() };
     if (saving && (!saving.best || fix.acc < saving.best.acc)) saving.best = fix;
-    if (view === 'park' && !busy) $('#gps').innerHTML = 'GPS ready <b>' + acc(fix.acc) + '</b>';
+    if (view === 'park' && !busy) $('#gps').innerHTML = 'GPS lock <b>' + acc(fix.acc) + '</b>';
   }, e => {
     if (e.code === 1){ stopGPS(); busy = false; resetParkBtn(); show('denied'); }
-    else if (view === 'park') $('#gps').textContent = 'Weak GPS signal. Try open sky.';
+    else if (view === 'park') $('#gps').textContent = 'Weak signal · try open sky';
   }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
 }
 function stopGPS(){ if (watchId !== null){ navigator.geolocation.clearWatch(watchId); watchId = null; } }
 
 /* ---------- compass ---------- */
-const needsOriPermission = () => isIOS && !!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function");
+const needsOriPermission = () => isIOS && !!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function');
 async function askOrientation(){
   if (needsOriPermission()){
     try {
       const r = await DeviceOrientationEvent.requestPermission();
-      if (r === 'granted' || !isIOS){ gotOri = true; listenOri(); }
-    } catch(e){ if (!isIOS){ gotOri = true; listenOri(); } }
+      if (r === 'granted'){ gotOri = true; listenOri(); }
+    } catch(e){}
   } else { gotOri = true; listenOri(); }
   document.body.classList.remove('needperm');
 }
@@ -349,8 +398,8 @@ function onOri(e){
 
 /* ---------- park ---------- */
 function resetParkBtn(){
-  const b = $('#parkBtn'); b.className = 'big';
-  $('#parkInner').innerHTML = '<div class="lbl">Park here</div><div class="sub">Tap to save this spot</div>';
+  $('#parkBtn').className = 'big';
+  $('#parkInner').innerHTML = '<span class="t">PARK HERE</span><span class="s">Tap to mark position</span>';
 }
 async function park(){
   if (busy) return;
@@ -362,8 +411,8 @@ async function park(){
   askOrientation();
   startGPS();
   const b = $('#parkBtn'); b.className = 'big locating';
-  $('#parkInner').innerHTML = '<div class="lbl" style="font-size:26px">Finding<br>your spot…</div>';
-  $('#gps').textContent = 'Getting an accurate GPS fix';
+  $('#parkInner').innerHTML = '<span class="t" style="font-size:26px">LOCATING</span><span class="s">Acquiring satellites</span>';
+  $('#gps').textContent = 'Getting an accurate fix';
   const t0 = Date.now();
   saving = { best: fix && Date.now() - fix.t < 3000 ? fix : null };
   const best = await new Promise(res => {
@@ -375,21 +424,23 @@ async function park(){
     }, 150);
   });
   saving = null;
-  if (!best){ busy = false; resetParkBtn(); if (view === 'park') $('#gps').textContent = 'Could not get your location. Try again outside.'; return; }
+  if (!best){ busy = false; resetParkBtn(); if (view === 'park') $('#gps').textContent = 'No position fix · try again outside'; return; }
   const old = pin;
   pin = { lat: best.lat, lon: best.lon, acc: best.acc, alt: best.alt, t: Date.now(), car: Object.assign({}, car) };
   store.set(KEY, pin);
   const approx = best.acc > 20;
   b.className = 'big ' + (approx ? 'approx' : 'saved');
-  $('#parkInner').innerHTML = '<svg class="check" viewBox="0 0 100 100"><path d="M22 53 L42 72 L79 31"/></svg>';
-  $('#gps').innerHTML = approx ? 'Saved roughly <b>' + acc(best.acc) + '</b>. Re-save in open sky for better accuracy.' : 'Saved <b>' + acc(best.acc) + '</b>';
-  if (!approx) $('#gps').prepend(document.createTextNode(label() + ' · '));
+  $('#parkInner').innerHTML = '<svg class="check" viewBox="0 0 100 100"><path d="M20 54 L41 74 L80 30"/></svg><span class="s">' + (approx ? 'Approximate lock' : 'Position locked') + '</span>';
+  $('#gps').textContent = '';
+  $('#gps').append(document.createTextNode((approx ? 'Saved roughly ' : label() + ' locked ')));
+  const bb = document.createElement('b'); bb.textContent = acc(best.acc); $('#gps').append(bb);
+  if (approx) $('#gps').append(document.createTextNode(' · re-save in open sky'));
   buzz(approx ? [40] : [30, 60, 30]);
   say(label() + ' saved');
   setTimeout(() => {
     busy = false; resetParkBtn(); show('compass');
-    if (old) toast('New spot saved', () => { pin = old; store.set(KEY, pin); drawPin(); toast('Old spot restored'); });
-  }, approx ? 2200 : 1300);
+    if (old) toast('New position saved', () => { pin = old; store.set(KEY, pin); drawPin(); toast('Previous position restored'); });
+  }, approx ? 2200 : 1400);
 }
 
 /* ---------- render loop ---------- */
@@ -397,7 +448,7 @@ function render(){
   if (view !== 'compass' || !pin) return;
   const body = document.body;
   body.classList.toggle('calib', headingAcc !== null && (headingAcc < 0 || headingAcc > 25));
-  if (!fix){ $('#dist').textContent = '—'; $('#msg').textContent = 'Finding your location…'; $('#small').textContent = ''; return; }
+  if (!fix){ $('#dist').textContent = '—'; $('#msg').textContent = 'Acquiring position…'; $('#small').textContent = ''; return; }
   const d = dist(fix, pin), b = bearing(fix, pin);
   const arriveR = Math.max(10, Math.min(fix.acc, 25));
   let s = state;
@@ -405,8 +456,8 @@ function render(){
   else if (d <= 50) s = (s === 'far' && d > 45) ? 'far' : 'near';
   else s = (s === 'near' && d < 55) ? 'near' : 'far';
   if (s !== state){
-    if (s === 'near' && state === 'far'){ buzz([35]); say('Almost there'); }
-    if (s === 'arrived'){ buzz([70, 90, 70]); say('You are here. Look around.'); }
+    if (s === 'near' && state === 'far'){ buzz([35]); say('Target close'); }
+    if (s === 'arrived'){ buzz([70, 90, 70]); say('Target reached. Look for your ' + label()); }
     state = s; body.dataset.state = s;
   }
   const weak = fix.acc > d && s !== 'arrived';
@@ -423,19 +474,26 @@ function render(){
   $('#arrow').setAttribute('transform', `rotate(${shown.toFixed(1)} 150 150)`);
   $('#dial').setAttribute('transform', `rotate(${ref === null ? 0 : (-ref).toFixed(1)} 150 150)`);
 
-  $('#dist').textContent = fmt(d);
+  const [num, unit] = parts(d);
+  $('#dist').innerHTML = num + '<small>' + unit + '</small>';
   const rel = norm(target);
   let msg, small;
-  if (s === 'arrived'){ msg = carName(curCar()) ? 'Look for your ' + carName(curCar()) : "You're here, look around"; small = 'Within ' + acc(arriveR).slice(1) + ' of your pin'; }
-  else if (weak){ msg = 'Signal weak, look around'; small = 'GPS accuracy ' + acc(fix.acc) + '. Keep walking toward open sky.'; }
+  if (s === 'arrived'){ msg = 'Target reached'; small = carName(curCar()) ? 'Look for your ' + carName(curCar()) : 'Look around, you are within ' + acc(arriveR).slice(1); }
+  else if (weak){ msg = 'Signal weak · look around'; small = 'GPS ' + acc(fix.acc) + ' · keep moving toward open sky'; }
   else {
-    msg = s === 'near' ? 'Almost there · ' + relWords(rel) : (mode === 'north' ? 'Head ' + cardinal(b) : relWords(rel));
-    small = mode === 'walk' ? 'Based on your walking direction · straight-line'
-          : mode === 'north' ? 'No compass on this device: dial shows north up'
-          : 'Straight-line distance · ' + cardinal(b);
+    msg = (s === 'near' ? 'Target close · ' : '') + (mode === 'north' ? 'Head ' + cardinalWord(b) : relWords(rel));
+    small = mode === 'walk' ? 'Using your walking direction · straight-line'
+          : mode === 'north' ? 'No compass sensor · dial is north-up'
+          : 'Straight-line distance';
   }
   $('#msg').textContent = msg; $('#small').textContent = small;
-  if (Date.now() - lastLive > 8000){ lastLive = Date.now(); say(fmt(d) + ', ' + (mode === 'north' ? 'to the ' + cardinal(b) : relWords(rel))); }
+  if (Date.now() - lastRo > 250){
+    lastRo = Date.now();
+    $('#roB').textContent = d3(b) + ' ' + CARD[Math.round(b / 45) % 8];
+    $('#roH').textContent = mode === 'compass' ? d3(heading) : mode === 'walk' ? d3(ref) + ' WLK' : 'N-UP';
+    $('#roA').textContent = acc(fix.acc);
+  }
+  if (Date.now() - lastLive > 8000){ lastLive = Date.now(); say(fmt(d) + ', ' + (mode === 'north' ? 'to the ' + cardinalWord(b) : relWords(rel))); }
 }
 function loop(){ render(); requestAnimationFrame(loop); }
 
@@ -465,6 +523,7 @@ function releaseWake(){ try { wake && wake.release(); } catch(e){} wake = null; 
 
 /* ---------- events ---------- */
 $('#parkBtn').addEventListener('click', park);
+$('#againBtn').addEventListener('click', park);
 $('#carBtn').addEventListener('click', openCar);
 $('#pinLine').addEventListener('click', openCar);
 $('#cCancel').addEventListener('click', closeCar);
@@ -477,11 +536,10 @@ $('#swatches').addEventListener('click', e => {
 });
 $('#carForm').addEventListener('submit', e => {
   e.preventDefault();
-  saveCar({ make: $('#cMake').value.trim().slice(0, 30), model: $('#cModel').value.trim().slice(0, 30), color: pickColor }, 'Car details saved');
+  saveCar({ make: $('#cMake').value.trim().slice(0, 30), model: $('#cModel').value.trim().slice(0, 30), color: pickColor }, 'Vehicle profile saved');
 });
-$('#cClear').addEventListener('click', () => saveCar({ make: '', model: '', color: null }, 'Car details removed'));
+$('#cClear').addEventListener('click', () => saveCar({ make: '', model: '', color: null }, 'Vehicle profile removed'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#carScrim').hidden) closeCar(); });
-$('#againBtn').addEventListener('click', park);
 $('#startBtn').addEventListener('click', askOrientation);
 $('#retryBtn').addEventListener('click', () => { show(pin ? 'compass' : 'park'); startGPS(); });
 $('#clearBtn').addEventListener('click', async () => {
@@ -489,7 +547,7 @@ $('#clearBtn').addEventListener('click', async () => {
   const old = pin; pin = null; store.del(KEY); show('park'); $('#gps').textContent = 'Pin cleared';
   toast('Pin cleared', () => { pin = old; store.set(KEY, pin); show('compass'); });
 });
-$('#units').addEventListener('click', () => { units = units === 'imperial' ? 'metric' : 'imperial'; store.set(UKEY, units); setUnits(); if (pin) drawPin(); if (fix && view === 'park' && !busy) $('#gps').innerHTML = 'GPS ready <b>' + acc(fix.acc) + '</b>'; });
+$('#units').addEventListener('click', () => { units = units === 'imperial' ? 'metric' : 'imperial'; store.set(UKEY, units); setUnits(); lastRo = 0; if (pin) drawPin(); if (fix && view === 'park' && !busy) $('#gps').innerHTML = 'GPS lock <b>' + acc(fix.acc) + '</b>'; });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible'){ startGPS(); if (view === 'compass'){ keepAwake(); drawPin(); } }
   else { stopGPS(); releaseWake(); }
@@ -508,9 +566,11 @@ requestAnimationFrame(loop);
 if ('serviceWorker' in navigator && location.protocol === 'https:'){
   const hadSW = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+  navigator.serviceWorker.ready.then(setSys).catch(() => {});
   let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded && !busy){ reloaded = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { setSys(); if (hadSW && !reloaded && !busy){ reloaded = true; location.reload(); } });
 }
+setSys();
 }
 </script>
 </body>
