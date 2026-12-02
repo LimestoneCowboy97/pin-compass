@@ -83,9 +83,25 @@ body.needperm .start{display:grid}
 .sheet h3{margin:0;font-size:20px}
 .sheet p{margin:0;color:var(--mute)}
 .sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;font-size:15px;z-index:8;max-width:92vw}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 160px);transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;font-size:15px;z-index:8;max-width:92vw}
 .toast[hidden]{display:none}
 .toast button{min-height:40px;padding:0 14px;border-radius:10px;background:var(--acc);color:#fff;font-weight:700}
+.carbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:600;max-width:100%}
+.carbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.caricon{width:24px;height:24px;flex:none}
+.caricon path{stroke:var(--ink);stroke-width:.7;stroke-linejoin:round}
+button.pinline{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 10px;border-radius:22px;max-width:100%}
+button.pinline span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet{max-height:92dvh;overflow:auto}
+.sheet .lab{font-size:14px;color:var(--mute);font-weight:600}
+.sheet label{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:600}
+.sheet input{font:inherit;font-size:16px;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.sheet input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.swatches{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.sw{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);min-height:40px;position:relative}
+.sw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+.sw.none{background:linear-gradient(135deg,transparent 46%,var(--mute) 46%,var(--mute) 54%,transparent 54%)}
+.link{min-height:44px;color:var(--mute);font-size:15px;text-decoration:underline}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.big svg.check{stroke-dashoffset:0}}
 @media (max-height:640px){.dialwrap{width:min(80vw,40dvh)}.dist{font-size:48px}}
@@ -104,11 +120,12 @@ body.needperm .start{display:grid}
         <span class="ring"></span>
         <span id="parkInner"><div class="lbl">Park here</div><div class="sub">Tap to save this spot</div></span>
       </button>
+      <button class="carbtn" id="carBtn"><svg class="caricon" viewBox="0 0 24 24" aria-hidden="true"><path class="cf" d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11h.5A1.5 1.5 0 0 1 21 12.5V16a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-3.5A1.5 1.5 0 0 1 4.5 11z"/></svg><span id="carBtnText">Add your car's make, model and color</span></button>
       <div class="hint">No account, no map, no signal needed to find your way back.</div>
     </section>
 
     <section class="view" id="compass" hidden>
-      <div class="pinline"><b>Car</b> · <span id="age">saved just now</span></div>
+      <button class="pinline" id="pinLine" aria-label="Edit car details"><svg class="caricon" viewBox="0 0 24 24" aria-hidden="true"><path class="cf" d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11h.5A1.5 1.5 0 0 1 21 12.5V16a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-3.5A1.5 1.5 0 0 1 4.5 11z"/></svg><span><b id="carName">Car</b> · <span id="age">saved just now</span></span></button>
       <div class="dialwrap">
         <svg viewBox="0 0 300 300" aria-hidden="true">
           <g id="dial"></g>
@@ -144,6 +161,19 @@ body.needperm .start{display:grid}
     <div class="row"><button class="btn" id="sNo">Cancel</button><button class="btn wide" id="sYes" style="grid-column:auto"></button></div>
   </div>
 </div>
+<div class="scrim" id="carScrim" hidden>
+  <form class="sheet" id="carForm" role="dialog" aria-modal="true" aria-labelledby="cTitle" novalidate>
+    <h3 id="cTitle">Your car</h3>
+    <p>Shown on your pin so you know exactly what to look for. Stays on this phone.</p>
+    <label>Make<input id="cMake" list="makes" autocomplete="off" autocapitalize="words" placeholder="Toyota" maxlength="30"></label>
+    <label>Model<input id="cModel" autocomplete="off" autocapitalize="words" placeholder="RAV4" maxlength="30"></label>
+    <div class="lab">Color · <span id="cColorName" style="color:var(--ink)">None</span></div>
+    <div class="swatches" id="swatches" role="group" aria-label="Car color"></div>
+    <div class="row"><button type="button" class="btn" id="cCancel">Cancel</button><button type="submit" class="btn wide" style="grid-column:auto">Save</button></div>
+    <button type="button" class="link" id="cClear">Remove car details</button>
+  </form>
+</div>
+<datalist id="makes"><option value="Acura"><option value="Audi"><option value="BMW"><option value="Buick"><option value="Cadillac"><option value="Chevrolet"><option value="Chrysler"><option value="Dodge"><option value="Ford"><option value="Genesis"><option value="GMC"><option value="Honda"><option value="Hyundai"><option value="Infiniti"><option value="Jeep"><option value="Kia"><option value="Land Rover"><option value="Lexus"><option value="Lincoln"><option value="Mazda"><option value="Mercedes-Benz"><option value="Mini"><option value="Mitsubishi"><option value="Nissan"><option value="Polestar"><option value="Porsche"><option value="Ram"><option value="Rivian"><option value="Subaru"><option value="Tesla"><option value="Toyota"><option value="Volkswagen"><option value="Volvo"></datalist>
 <div class="toast" id="toast" role="status" hidden><span id="tText"></span><button id="tBtn">Undo</button></div>
 <div class="sr" aria-live="polite" id="live"></div>
 
@@ -155,11 +185,14 @@ const store = {
   set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
   del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
-const KEY = 'pc.pin', UKEY = 'pc.units';
+const KEY = 'pc.pin', UKEY = 'pc.units', CKEY = 'pc.car';
+const COLORS = [['White','#f4f4f2'],['Black','#141414'],['Silver','#c3c7cc'],['Gray','#73777d'],['Red','#c8202b'],['Blue','#1f4fb4'],['Green','#2f6b3a'],['Brown','#6b4a2f'],['Beige','#d6c4a0'],['Gold','#c9a24a'],['Orange','#e8701c'],['Yellow','#f2c230'],['Purple','#6a3fa0']];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 let pin = store.get(KEY);
+let car = store.get(CKEY) || { make: '', model: '', color: null };
+let pickColor = null;
 let units = store.get(UKEY) || (/^en-(US|LR|MM)\b/.test(navigator.language || '') ? 'imperial' : 'metric');
 let fix = null, watchId = null, saving = null, busy = false;
 let heading = null, headingAcc = null, sx = 0, sy = 0, hasHeading = false, oriOn = false, gotOri = false;
@@ -203,6 +236,35 @@ function ago(t){
   return 'saved ' + Math.round(h / 24) + ' days ago';
 }
 
+/* ---------- car ---------- */
+const carName = c => c ? [c.color && c.color.name, c.make, c.model].filter(Boolean).join(' ') : '';
+const curCar = () => (pin && pin.car) || car;
+const label = () => carName(curCar()) || 'Car';
+function drawCar(){
+  const c = curCar(), hex = c && c.color ? c.color.hex : 'none';
+  document.querySelectorAll('.cf').forEach(p => p.setAttribute('fill', hex));
+  $('#carName').textContent = label();
+  const n = carName(car);
+  $('#carBtnText').textContent = n ? n + ' · Edit' : "Add your car's make, model and color";
+}
+function renderSwatches(){
+  const opts = [['None', null]].concat(COLORS);
+  $('#swatches').innerHTML = opts.map(([n, x], i) =>
+    `<button type="button" class="sw${x ? '' : ' none'}" data-i="${i}" aria-label="${n}" aria-pressed="${(pickColor ? pickColor.name : 'None') === n}" style="${x ? 'background:' + x : ''}"></button>`).join('');
+  $('#cColorName').textContent = pickColor ? pickColor.name : 'None';
+}
+function openCar(){
+  $('#cMake').value = car.make || ''; $('#cModel').value = car.model || '';
+  pickColor = car.color; renderSwatches();
+  $('#carScrim').hidden = false; $('#cMake').focus();
+}
+const closeCar = () => { $('#carScrim').hidden = true; };
+function saveCar(next, note){
+  car = next; store.set(CKEY, car);
+  if (pin){ pin.car = Object.assign({}, car); store.set(KEY, pin); }
+  drawCar(); closeCar(); toast(note);
+}
+
 /* ---------- views ---------- */
 function show(v){
   view = v;
@@ -213,6 +275,7 @@ function show(v){
   else releaseWake();
 }
 function drawPin(){
+  drawCar();
   if (!pin) return;
   $('#age').textContent = ago(pin.t) + ' · ' + acc(pin.acc);
   $('#maps').href = isIOS
@@ -311,14 +374,15 @@ async function park(){
   saving = null;
   if (!best){ busy = false; resetParkBtn(); if (view === 'park') $('#gps').textContent = 'Could not get your location. Try again outside.'; return; }
   const old = pin;
-  pin = { lat: best.lat, lon: best.lon, acc: best.acc, alt: best.alt, t: Date.now(), label: 'Car' };
+  pin = { lat: best.lat, lon: best.lon, acc: best.acc, alt: best.alt, t: Date.now(), car: Object.assign({}, car) };
   store.set(KEY, pin);
   const approx = best.acc > 20;
   b.className = 'big ' + (approx ? 'approx' : 'saved');
   $('#parkInner').innerHTML = '<svg class="check" viewBox="0 0 100 100"><path d="M22 53 L42 72 L79 31"/></svg>';
   $('#gps').innerHTML = approx ? 'Saved roughly <b>' + acc(best.acc) + '</b>. Re-save in open sky for better accuracy.' : 'Saved <b>' + acc(best.acc) + '</b>';
+  if (!approx) $('#gps').prepend(document.createTextNode(label() + ' · '));
   buzz(approx ? [40] : [30, 60, 30]);
-  say('Spot saved');
+  say(label() + ' saved');
   setTimeout(() => {
     busy = false; resetParkBtn(); show('compass');
     if (old) toast('New spot saved', () => { pin = old; store.set(KEY, pin); drawPin(); toast('Old spot restored'); });
@@ -359,7 +423,7 @@ function render(){
   $('#dist').textContent = fmt(d);
   const rel = norm(target);
   let msg, small;
-  if (s === 'arrived'){ msg = "You're here, look around"; small = 'Within ' + acc(arriveR).slice(1) + ' of your pin'; }
+  if (s === 'arrived'){ msg = carName(curCar()) ? 'Look for your ' + carName(curCar()) : "You're here, look around"; small = 'Within ' + acc(arriveR).slice(1) + ' of your pin'; }
   else if (weak){ msg = 'Signal weak, look around'; small = 'GPS accuracy ' + acc(fix.acc) + '. Keep walking toward open sky.'; }
   else {
     msg = s === 'near' ? 'Almost there · ' + relWords(rel) : (mode === 'north' ? 'Head ' + cardinal(b) : relWords(rel));
@@ -398,6 +462,22 @@ function releaseWake(){ try { wake && wake.release(); } catch(e){} wake = null; 
 
 /* ---------- events ---------- */
 $('#parkBtn').addEventListener('click', park);
+$('#carBtn').addEventListener('click', openCar);
+$('#pinLine').addEventListener('click', openCar);
+$('#cCancel').addEventListener('click', closeCar);
+$('#carScrim').addEventListener('click', e => { if (e.target === $('#carScrim')) closeCar(); });
+$('#swatches').addEventListener('click', e => {
+  const b = e.target.closest('.sw'); if (!b) return;
+  const o = [['None', null]].concat(COLORS)[+b.dataset.i];
+  pickColor = o[1] ? { name: o[0], hex: o[1] } : null; renderSwatches();
+  $('#swatches').querySelector(`[data-i="${b.dataset.i}"]`).focus();
+});
+$('#carForm').addEventListener('submit', e => {
+  e.preventDefault();
+  saveCar({ make: $('#cMake').value.trim().slice(0, 30), model: $('#cModel').value.trim().slice(0, 30), color: pickColor }, 'Car details saved');
+});
+$('#cClear').addEventListener('click', () => saveCar({ make: '', model: '', color: null }, 'Car details removed'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#carScrim').hidden) closeCar(); });
 $('#againBtn').addEventListener('click', park);
 $('#startBtn').addEventListener('click', askOrientation);
 $('#retryBtn').addEventListener('click', () => { show(pin ? 'compass' : 'park'); startGPS(); });
@@ -415,6 +495,7 @@ setInterval(() => { if (view === 'compass') drawPin(); }, 60000);
 
 /* ---------- start ---------- */
 setUnits();
+drawCar();
 show(pin ? 'compass' : 'park');
 if (pin){ startGPS(); if (!needsOriPermission()) askOrientation(); }
 else if (navigator.permissions && navigator.permissions.query){
