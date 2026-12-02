@@ -132,6 +132,11 @@ body.needperm .start{display:grid}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 160px);transform:translateX(-50%);background:rgba(3,14,20,.95);border:1px solid var(--c);color:var(--ink);padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;font-size:15px;letter-spacing:.06em;z-index:8;max-width:92vw;box-shadow:0 0 20px rgba(63,224,255,.25)}
 .toast[hidden]{display:none}
 .toast button{min-height:40px;padding:0 14px;background:var(--c);color:#02131a;font-weight:700;letter-spacing:.12em}
+#vault{position:fixed;inset:0;z-index:15;pointer-events:none;perspective:1400px;overflow:hidden}
+#vault[hidden]{display:none}
+#vault .flash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),rgba(160,245,255,.55),rgba(63,224,255,.18) 30%,transparent 65%)}
+#vault .door{position:absolute;transform-style:preserve-3d;transform-origin:0% 50%}
+#vault .door svg{width:100%;height:100%;display:block;overflow:visible}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.big{transform:none}.big svg.check{stroke-dashoffset:0}}
 @media (max-height:700px){.dialwrap{width:min(78vw,34dvh)}.dist{font-size:48px}.readouts .ro{padding:4px 6px}.ro .v{font-size:16px}}
@@ -208,6 +213,7 @@ body.needperm .start{display:grid}
   </main>
 </div>
 
+<div id="vault" hidden aria-hidden="true"><div class="flash"></div><div class="door"><svg viewBox="-215 -215 430 430" id="doorSvg"></svg></div></div>
 <div class="scrim" id="scrim" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
     <h3 id="sTitle"></h3><p id="sText"></p>
@@ -322,6 +328,65 @@ function saveCar(next, note){
   drawCar(); closeCar(); toast(note);
 }
 
+/* ---------- vault door ---------- */
+(function buildDoor(){
+  let s = '<defs><radialGradient id="dg" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#0d3442"/><stop offset=".7" stop-color="#06202a"/><stop offset="1" stop-color="#020d12"/></radialGradient></defs>';
+  s += '<g class="bolts">';
+  for (let i = 0; i < 12; i++) s += `<rect x="178" y="-9" width="34" height="18" rx="3" fill="#0b2a35" stroke="currentColor" stroke-width="2" transform="rotate(${i * 30})"/>`;
+  s += '</g>';
+  s += '<circle r="196" fill="url(#dg)" stroke="currentColor" stroke-width="4"/>';
+  s += '<circle r="184" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 9" opacity=".7"/>';
+  s += '<circle r="150" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/>';
+  for (let i = 0; i < 24; i++){ const a = i * 15 * Math.PI / 180; s += `<line x1="${(158 * Math.sin(a)).toFixed(1)}" y1="${(-158 * Math.cos(a)).toFixed(1)}" x2="${(170 * Math.sin(a)).toFixed(1)}" y2="${(-170 * Math.cos(a)).toFixed(1)}" stroke="currentColor" stroke-width="${i % 6 ? 1.5 : 3}" opacity=".8"/>`; }
+  s += '<circle r="112" fill="none" stroke="currentColor" stroke-width="1" opacity=".35"/>';
+  s += '<g class="wheel">';
+  for (const a of [0, 120, 240]) s += `<g transform="rotate(${a})"><line x1="0" y1="0" x2="0" y2="-96" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><circle cy="-100" r="13" fill="#0b2a35" stroke="currentColor" stroke-width="3"/></g>`;
+  s += '<circle r="34" fill="#0b2a35" stroke="currentColor" stroke-width="4"/><circle r="12" fill="currentColor"/></g>';
+  s += '<path d="M-150 -70 A165 165 0 0 1 -40 -160" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".25"/>';
+  $('#doorSvg').innerHTML = s;
+})();
+function bootDial(){
+  if (reduce || !document.body.animate) return;
+  const ease = 'cubic-bezier(.2,.9,.3,1)';
+  $('.dialwrap').animate([{ transform: 'scale(.75) rotate(-40deg)', opacity: 0 }, { transform: 'scale(1) rotate(0)', opacity: 1 }], { duration: 700, delay: 200, easing: ease, fill: 'backwards' });
+  [...document.querySelectorAll('#compass .ro, #compass .pinline, #dist, #msg, #small, #compass .actions')].forEach((el, i) =>
+    el.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 300 + i * 60, easing: ease, fill: 'backwards' }));
+}
+function openVault(){
+  const finish = () => { $('#parkBtn').style.visibility = ''; busy = false; resetParkBtn(); show('compass'); };
+  if (reduce || !document.body.animate){ finish(); return Promise.resolve(); }
+  const v = $('#vault'), d = v.querySelector('.door'), pb = $('#parkBtn');
+  const r = pb.querySelector('.disc').getBoundingClientRect();
+  const size = r.width * 1.02, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const W = innerWidth, H = innerHeight;
+  const far = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy));
+  const k = (far * 2.1) / size, big = size * k, tx0 = (big - size) / 2, s0 = 1 / k;
+  // Drawn at full size and scaled down, so it stays sharp when it zooms in.
+  Object.assign(d.style, { width: big + 'px', height: big + 'px', left: (cx - big / 2) + 'px', top: (cy - big / 2) + 'px', color: getComputedStyle(pb).color, transform: `translateX(${tx0}px) scale3d(${s0},${s0},${s0})` });
+  const fl = v.querySelector('.flash');
+  fl.style.setProperty('--fx', cx + 'px'); fl.style.setProperty('--fy', cy + 'px');
+  v.hidden = false; pb.style.visibility = 'hidden';
+  const bolts = d.querySelector('.bolts'), wheel = d.querySelector('.wheel');
+  const anims = [];
+  anims.push(bolts.animate([{ transform: 'scale(1)' }, { transform: 'scale(.84)' }], { duration: 360, delay: 120, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }));
+  anims.push(wheel.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(320deg)' }], { duration: 760, easing: 'cubic-bezier(.35,0,.15,1)', fill: 'forwards' }));
+  buzz([15, 50, 15, 50, 15, 120, 60]);
+  const zoom = d.animate([{ transform: `translateX(${tx0}px) scale3d(${s0},${s0},${s0})` }, { transform: 'translateX(0px) scale3d(1,1,1)' }],
+    { duration: 460, delay: 700, easing: 'cubic-bezier(.65,0,.3,1)', fill: 'forwards' });
+  anims.push(zoom);
+  return zoom.finished.then(() => {
+    finish(); bootDial();
+    const swing = d.animate([
+      { transform: 'rotateY(0deg)', opacity: 1 },
+      { transform: 'rotateY(38deg)', opacity: 1, offset: .45 },
+      { transform: 'rotateY(96deg)', opacity: 0 }
+    ], { duration: 950, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+    anims.push(swing);
+    anims.push(fl.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' }));
+    return swing.finished;
+  }).catch(() => {}).then(() => { v.hidden = true; d.style.transform = ''; anims.forEach(a => { try { a.cancel(); } catch(e){} }); });
+}
+
 /* ---------- views ---------- */
 function show(v){
   view = v;
@@ -367,15 +432,17 @@ function setSys(){
 function startGPS(){
   if (!('geolocation' in navigator)){ $('#gps').textContent = 'No location access in this browser'; return; }
   if (watchId !== null) return;
-  watchId = navigator.geolocation.watchPosition(p => {
-    const c = p.coords;
-    fix = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, alt: c.altitude, spd: c.speed, crs: c.heading, t: Date.now() };
-    if (saving && (!saving.best || fix.acc < saving.best.acc)) saving.best = fix;
-    if (view === 'park' && !busy) $('#gps').innerHTML = 'GPS lock <b>' + acc(fix.acc) + '</b>';
-  }, e => {
-    if (e.code === 1){ stopGPS(); busy = false; resetParkBtn(); show('denied'); }
-    else if (view === 'park') $('#gps').textContent = 'Weak signal · try open sky';
-  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  watchId = navigator.geolocation.watchPosition(onPos, onPosErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+}
+function onPos(p){
+  const c = p.coords;
+  fix = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, alt: c.altitude, spd: c.speed, crs: c.heading, t: Date.now() };
+  if (saving && (!saving.best || fix.acc < saving.best.acc)) saving.best = fix;
+  if (view === 'park' && !busy) $('#gps').innerHTML = 'GPS lock <b>' + acc(fix.acc) + '</b>';
+}
+function onPosErr(e){
+  if (e.code === 1){ stopGPS(); busy = false; resetParkBtn(); show('denied'); }
+  else if (view === 'park') $('#gps').textContent = 'Weak signal · try open sky';
 }
 function stopGPS(){ if (watchId !== null){ navigator.geolocation.clearWatch(watchId); watchId = null; } }
 
@@ -425,12 +492,15 @@ async function park(){
   $('#parkInner').innerHTML = '<span class="t" style="font-size:26px">LOCATING</span><span class="s">Acquiring satellites</span>';
   $('#gps').textContent = 'Getting an accurate fix';
   const t0 = Date.now();
-  saving = { best: fix && Date.now() - fix.t < 3000 ? fix : null };
+  // A phone that hasn't moved may not send a new reading, so a recent one counts.
+  saving = { best: fix && Date.now() - fix.t < 30000 ? fix : null };
+  try { navigator.geolocation.getCurrentPosition(onPos, () => {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 8000 }); } catch(e){}
   const best = await new Promise(res => {
     const iv = setInterval(() => {
       const el = Date.now() - t0, bst = saving.best;
       if (bst && bst.acc <= 20){ clearInterval(iv); res(bst); }
       else if (el > 5000 && bst){ clearInterval(iv); res(bst); }
+      else if (el > 5000 && fix && Date.now() - fix.t < 120000){ clearInterval(iv); res(fix); }
       else if (el > 25000 || view === 'denied'){ clearInterval(iv); res(null); }
     }, 150);
   });
@@ -448,10 +518,10 @@ async function park(){
   if (approx) $('#gps').append(document.createTextNode(' · re-save in open sky'));
   buzz(approx ? [40] : [30, 60, 30]);
   say(label() + ' saved');
-  setTimeout(() => {
-    busy = false; resetParkBtn(); show('compass');
+  setTimeout(async () => {
+    await openVault();
     if (old) toast('New position saved', () => { pin = old; store.set(KEY, pin); drawPin(); toast('Previous position restored'); });
-  }, approx ? 2200 : 1400);
+  }, approx ? 1800 : 800);
 }
 
 /* ---------- render loop ---------- */
