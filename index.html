@@ -337,19 +337,56 @@ function saveCar(next, note){
 
 /* ---------- vault door ---------- */
 (function buildDoor(){
-  let s = '<defs><radialGradient id="dg" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#3d1a06"/><stop offset=".7" stop-color="#200d03"/><stop offset="1" stop-color="#0c0501"/></radialGradient></defs>';
-  s += '<g class="bolts">';
-  for (let i = 0; i < 12; i++) s += `<rect x="178" y="-9" width="34" height="18" rx="3" fill="#2a1405" stroke="currentColor" stroke-width="2" transform="rotate(${i * 30})"/>`;
+  const P = (r, a) => [(r * Math.sin(a * Math.PI / 180)).toFixed(2), (-r * Math.cos(a * Math.PI / 180)).toFixed(2)];
+  let s = `<defs>
+    <radialGradient id="dMetal" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#3a3a3f"/><stop offset=".45" stop-color="#1e1e22"/><stop offset="1" stop-color="#0b0b0d"/></radialGradient>
+    <linearGradient id="dSheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".07"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+    <linearGradient id="dBevel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a8a90"/><stop offset=".3" stop-color="#3c3c42"/><stop offset=".7" stop-color="#141417"/><stop offset="1" stop-color="#4a4a50"/></linearGradient>
+    <linearGradient id="dBevelIn" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7a7a80"/><stop offset=".4" stop-color="#2a2a2f"/><stop offset="1" stop-color="#0e0e10"/></linearGradient>
+    <linearGradient id="dChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c5c62"/><stop offset=".35" stop-color="#e6e6ea"/><stop offset=".55" stop-color="#9a9aa0"/><stop offset="1" stop-color="#2c2c31"/></linearGradient>
+    <radialGradient id="dRivet" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#d8d8dc"/><stop offset=".5" stop-color="#5a5a60"/><stop offset="1" stop-color="#141416"/></radialGradient>
+    <radialGradient id="dCore" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff1e0"/><stop offset=".35" stop-color="#ffa040"/><stop offset=".7" stop-color="#ff6a00"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient>
+    <filter id="dGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <path id="dTextRing" d="M0 -128 A128 128 0 1 1 -0.01 -128"/>
+  </defs>`;
+  // hinge block on the left edge (the side the door swings on)
+  s += '<g>';
+  for (const y of [-120, 80]) s += `<rect x="-232" y="${y}" width="46" height="40" rx="6" fill="url(#dChrome)" stroke="#0a0a0b" stroke-width="2"/><rect x="-226" y="${y + 6}" width="8" height="28" rx="3" fill="#ff7a1a" opacity=".85" filter="url(#dGlow)"/>`;
   s += '</g>';
-  s += '<circle r="196" fill="url(#dg)" stroke="currentColor" stroke-width="4"/>';
-  s += '<circle r="184" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 9" opacity=".7"/>';
-  s += '<circle r="150" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/>';
-  for (let i = 0; i < 24; i++){ const a = i * 15 * Math.PI / 180; s += `<line x1="${(158 * Math.sin(a)).toFixed(1)}" y1="${(-158 * Math.cos(a)).toFixed(1)}" x2="${(170 * Math.sin(a)).toFixed(1)}" y2="${(-170 * Math.cos(a)).toFixed(1)}" stroke="currentColor" stroke-width="${i % 6 ? 1.5 : 3}" opacity=".8"/>`; }
-  s += '<circle r="112" fill="none" stroke="currentColor" stroke-width="1" opacity=".35"/>';
+  // locking bolts (chrome cylinders that retract)
+  s += '<g class="bolts">';
+  for (let i = 0; i < 12; i++) s += `<g transform="rotate(${i * 30 + 15})"><rect x="-11" y="-222" width="22" height="44" rx="5" fill="url(#dChrome)" stroke="#0a0a0b" stroke-width="2"/><rect x="-11" y="-222" width="22" height="7" rx="3" fill="#ff7a1a" opacity=".9"/></g>`;
+  s += '</g>';
+  // door body + outer bevel
+  s += '<circle r="198" fill="url(#dMetal)"/>';
+  s += '<circle r="191" fill="none" stroke="url(#dBevel)" stroke-width="16"/>';
+  s += '<circle r="199" fill="none" stroke="#050505" stroke-width="2"/>';
+  s += '<circle r="182" fill="none" stroke="#000" stroke-width="2" opacity=".7"/>';
+  // rivets
+  for (let i = 0; i < 24; i++){ const [x, y] = P(174, i * 15 + 7.5); s += `<circle cx="${x}" cy="${y}" r="4.2" fill="url(#dRivet)" stroke="#050505" stroke-width=".8"/>`; }
+  // segmented orange light ring
+  s += '<g class="leds">';
+  for (let i = 0; i < 36; i++){ const [x1, y1] = P(160, i * 10 + 1.5), [x2, y2] = P(160, i * 10 + 8.5);
+    s += `<path d="M${x1} ${y1} A160 160 0 0 1 ${x2} ${y2}" fill="none" stroke="#ff7a1a" stroke-width="6" stroke-linecap="round" opacity=".18"/>`; }
+  s += '</g>';
+  s += '<circle r="150" fill="none" stroke="url(#dBevelIn)" stroke-width="7"/>';
+  // inner plate with machined rings and etched text
+  s += '<circle r="146" fill="url(#dMetal)"/>';
+  for (const r of [138, 116, 96]) s += `<circle r="${r}" fill="none" stroke="#000" stroke-width="1.2" opacity=".55"/><circle r="${r + 1.2}" fill="none" stroke="#fff" stroke-width=".6" opacity=".08"/>`;
+  s += '<text font-family="Exo 2,system-ui,sans-serif" font-size="11" font-weight="800" letter-spacing="3" fill="#ff7a1a" opacity=".7"><textPath href="#dTextRing">PIN &amp; COMPASS · SECURE NAV VAULT · POSITION LOCK · PIN &amp; COMPASS · SECURE NAV VAULT ·</textPath></text>';
+  // brushed-metal sheen over the whole face
+  s += '<circle r="198" fill="url(#dSheen)"/>';
+  // wheel
   s += '<g class="wheel">';
-  for (const a of [0, 120, 240]) s += `<g transform="rotate(${a})"><line x1="0" y1="0" x2="0" y2="-96" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><circle cy="-100" r="13" fill="#2a1405" stroke="currentColor" stroke-width="3"/></g>`;
-  s += '<circle r="34" fill="#2a1405" stroke="currentColor" stroke-width="4"/><circle r="12" fill="currentColor"/></g>';
-  s += '<path d="M-150 -70 A165 165 0 0 1 -40 -160" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".25"/>';
+  for (const a of [0, 120, 240]) s += `<g transform="rotate(${a})"><rect x="-7" y="-104" width="14" height="96" rx="7" fill="url(#dChrome)" stroke="#0a0a0b" stroke-width="1.5"/><circle cy="-108" r="15" fill="url(#dRivet)" stroke="#0a0a0b" stroke-width="2"/><circle cy="-108" r="5" fill="#ff7a1a" opacity=".9"/></g>`;
+  s += '<circle r="40" fill="url(#dBevel)" stroke="#050505" stroke-width="2"/><circle r="31" fill="#111114" stroke="#2c2c31" stroke-width="2"/>';
+  s += '<circle class="core" r="24" fill="url(#dCore)" filter="url(#dGlow)" opacity=".55"/>';
+  s += '<circle r="11" fill="none" stroke="#ffd9b0" stroke-width="2" opacity=".8"/>';
+  s += '</g>';
+  // status hologram
+  s += '<g class="granted" opacity="0"><rect x="-84" y="52" width="168" height="30" rx="4" fill="rgba(22,9,2,.88)" stroke="#ff7a1a" stroke-width="1.5"/><text y="72" text-anchor="middle" font-family="Audiowide,Exo 2,system-ui,sans-serif" font-size="15" letter-spacing="1.5" fill="#ffb070" filter="url(#dGlow)">ACCESS GRANTED</text></g>';
+  // orange seam glow around the rim
+  s += '<circle class="seam" r="200" fill="none" stroke="#ff7a1a" stroke-width="3" opacity=".35" filter="url(#dGlow)"/>';
   $('#doorSvg').innerHTML = s;
 })();
 function bootDial(){
@@ -370,13 +407,18 @@ function openVault(){
   const far = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy));
   const k = (far * 2.1) / size, big = size * k, tx0 = (big - size) / 2, s0 = 1 / k;
   // Drawn at full size and scaled down, so it stays sharp when it zooms in.
-  Object.assign(d.style, { width: big + 'px', height: big + 'px', left: (cx - big / 2) + 'px', top: (cy - big / 2) + 'px', color: getComputedStyle(pb).color, transform: `translateX(${tx0}px) scale3d(${s0},${s0},${s0})` });
+  Object.assign(d.style, { width: big + 'px', height: big + 'px', left: (cx - big / 2) + 'px', top: (cy - big / 2) + 'px', color: '#ff7a1a', transform: `translateX(${tx0}px) scale3d(${s0},${s0},${s0})` });
   const fl = v.querySelector('.flash');
   fl.style.setProperty('--fx', cx + 'px'); fl.style.setProperty('--fy', cy + 'px');
   v.hidden = false; pb.style.visibility = 'hidden';
   const bolts = d.querySelector('.bolts'), wheel = d.querySelector('.wheel');
   const anims = [];
-  anims.push(bolts.animate([{ transform: 'scale(1)' }, { transform: 'scale(.84)' }], { duration: 360, delay: 120, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }));
+  // light ring powers up segment by segment, core brightens, bolts retract, status appears
+  [...d.querySelectorAll('.leds path')].forEach((seg, i) => anims.push(seg.animate([{ opacity: .18 }, { opacity: 1 }], { duration: 120, delay: i * 9, fill: 'forwards' })));
+  anims.push(d.querySelector('.core').animate([{ opacity: .55, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1.25)' }], { duration: 420, easing: 'ease-out', fill: 'forwards' }));
+  anims.push(d.querySelector('.seam').animate([{ opacity: .35 }, { opacity: 1 }], { duration: 400, delay: 200, fill: 'forwards' }));
+  anims.push(bolts.animate([{ transform: 'scale(1)' }, { transform: 'scale(.8)' }], { duration: 380, delay: 200, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }));
+  anims.push(d.querySelector('.granted').animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: .6, offset: .5 }, { opacity: 1 }], { duration: 300, delay: 420, fill: 'forwards' }));
   anims.push(wheel.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(320deg)' }], { duration: 760, easing: 'cubic-bezier(.35,0,.15,1)', fill: 'forwards' }));
   buzz([15, 50, 15, 50, 15, 120, 60]);
   const zoom = d.animate([{ transform: `translateX(${tx0}px) scale3d(${s0},${s0},${s0})` }, { transform: 'translateX(0px) scale3d(1,1,1)' }],
