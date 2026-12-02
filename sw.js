@@ -1,5 +1,5 @@
 // Caches the app so it opens and works with no signal.
-const CACHE = 'pin-compass-v14';
+const CACHE = 'pin-compass-v15';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => {
