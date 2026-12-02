@@ -346,7 +346,7 @@ function saveCar(next, note){
   $('#doorSvg').innerHTML = s;
 })();
 function bootDial(){
-  if (reduce || !document.body.animate) return;
+  if (!document.body.animate) return;
   const ease = 'cubic-bezier(.2,.9,.3,1)';
   $('.dialwrap').animate([{ transform: 'scale(.75) rotate(-40deg)', opacity: 0 }, { transform: 'scale(1) rotate(0)', opacity: 1 }], { duration: 700, delay: 200, easing: ease, fill: 'backwards' });
   [...document.querySelectorAll('#compass .ro, #compass .pinline, #dist, #msg, #small, #compass .actions')].forEach((el, i) =>
@@ -354,7 +354,8 @@ function bootDial(){
 }
 function openVault(){
   const finish = () => { $('#parkBtn').style.visibility = ''; busy = false; resetParkBtn(); show('compass'); };
-  if (reduce || !document.body.animate){ finish(); return Promise.resolve(); }
+  // Plays even with Reduce Motion on (owner's choice).
+  if (!document.body.animate){ finish(); return Promise.resolve(); }
   const v = $('#vault'), d = v.querySelector('.door'), pb = $('#parkBtn');
   const r = pb.querySelector('.disc').getBoundingClientRect();
   const size = r.width * 1.02, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
